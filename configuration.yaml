@@ -16,6 +16,11 @@ tts:
 #    custom_components.radarr_upcoming_media: debug
 #     custom_components.asyncpioneer: debug
 
+recorder:
+  exclude:
+    entity_globs:
+      - sensor.home_lab_*_response_time
+
 additional_ca:
   my_private_ca: !secret SSL_Certificate
 
@@ -24,6 +29,13 @@ rest_command:
     url: !secret lg_devmode_extend_url
     method: get
     timeout: 30
+
+  discord_alerts:
+    url: !secret discord_alerts_webhook
+    method: post
+    content_type: "application/json"
+    payload: '{"content": {{ message | tojson }}}'
+    timeout: 15
 
 lovelace:
   mode: storage

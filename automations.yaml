@@ -942,3 +942,60 @@
       topic: zigbee2mqtt/Terrasse sol/get
       payload: '{"state": ""}'
   mode: restart
+- id: '1796897297718'
+  alias: Monitoring – Uptime Kuma unreachable
+  description: 'Posts to Discord #alerts when Home Assistant cannot reach Uptime Kuma
+    for 5 minutes (Kuma or the Monitoring VM is down), and again when it is back.
+    The 5 minutes absorb the nightly backup restart of the Monitoring VM. After an
+    HA restart or automation reload, the 5 minutes count from then.'
+  triggers:
+  - trigger: state
+    entity_id: sensor.home_lab_pve_ping_status
+    to: unavailable
+    for: 00:05:00
+    id: down
+  - trigger: homeassistant
+    event: start
+    id: start
+  - trigger: event
+    event_type: automation_reloaded
+    id: start
+  - trigger: state
+    entity_id: sensor.home_lab_pve_ping_status
+    from: unavailable
+    id: back
+  conditions: []
+  actions:
+  - choose:
+    - conditions:
+      - condition: trigger
+        id:
+        - down
+        - start
+      sequence:
+      - if:
+        - condition: trigger
+          id: start
+        then:
+        - delay: 00:05:00
+      - condition: state
+        entity_id: sensor.home_lab_pve_ping_status
+        state: unavailable
+      - action: rest_command.discord_alerts
+        data:
+          message: "\U0001F534 **Uptime Kuma unreachable** from Home Assistant for
+            5 minutes (Kuma or the Monitoring VM is down). Kuma alerts are not being
+            sent."
+    - conditions:
+      - condition: trigger
+        id: back
+      - condition: template
+        value_template: '{{ (trigger.to_state.last_changed - trigger.from_state.last_changed).total_seconds()
+          >= 300 }}'
+      sequence:
+      - action: rest_command.discord_alerts
+        data:
+          message: "\U0001F7E2 **Uptime Kuma reachable again** after {{ ((trigger.to_state.last_changed
+            - trigger.from_state.last_changed).total_seconds() / 60) | round(0) |
+            int }} minutes."
+  mode: parallel
