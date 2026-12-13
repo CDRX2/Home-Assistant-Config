@@ -19,7 +19,7 @@ tts:
 recorder:
   exclude:
     entity_globs:
-      - sensor.home_lab_*_response_time
+      - sensor.*_response_time   # Uptime Kuma response times (only integration using this name)
 
 additional_ca:
   my_private_ca: !secret SSL_Certificate
