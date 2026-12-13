@@ -999,3 +999,45 @@
             - trigger.from_state.last_changed).total_seconds() / 60) | round(0) |
             int }} minutes."
   mode: parallel
+- id: '1797175364101'
+  alias: Monitoring – Raspberry Pi thresholds
+  description: 'Posts to Discord #alerts when the Home Assistant Pi''s disk is over
+    85 % or its CPU is over 80 °C for 10 minutes. The Pi has no Beszel agent (add-ons
+    need full Docker access), so its limits live here, matching the Beszel ones. Re-checked
+    10 minutes after each HA start, because for: timers don''t survive a restart.
+    Keep the numbers in the triggers and in variables identical.'
+  triggers:
+  - trigger: numeric_state
+    entity_id: sensor.system_monitor_disk_usage
+    above: 85
+    for: 00:10:00
+  - trigger: numeric_state
+    entity_id: sensor.system_monitor_processor_temperature
+    above: 80
+    for: 00:10:00
+  - trigger: homeassistant
+    event: start
+    id: start
+  conditions: []
+  actions:
+  - if:
+    - condition: trigger
+      id: start
+    then:
+    - delay: 00:10:00
+  - variables:
+      problems: '{% set d = states(''sensor.system_monitor_disk_usage'') | float(0)
+        %} {% set t = states(''sensor.system_monitor_processor_temperature'') | float(0)
+        %} {% set p = [] %} {% if d > disk_limit %}{% set p = p + [''disk '' ~ (d
+        | round(1)) ~ '' % full''] %}{% endif %} {% if t > temp_limit %}{% set p =
+        p + [''CPU at '' ~ (t | round(1)) ~ '' °C''] %}{% endif %} {{ p | join('',
+        '') }}'
+  - condition: template
+    value_template: '{{ problems | length > 0 }}'
+  - action: rest_command.discord_alerts
+    data:
+      message: "\U0001F534 **Home Assistant Pi**: {{ problems }}."
+  variables:
+    disk_limit: 85
+    temp_limit: 80
+  mode: single
