@@ -316,7 +316,7 @@ card:
           "menu stereo surround volup"
           "play up back volup"
           "left enter right voldown"
-          "keyboard down . voldown"
+          "keyboard down settings voldown"
           "vol vol vol vol"
           "title title title title"
           "home home home home"
@@ -523,6 +523,20 @@ card:
             service_data:
               entity_id: media_player.living_room_tv
               button: DOWN
+        - type: 'custom:button-card'
+          template: media_service
+          variables:
+            name: ''
+            service: webostv.command
+            picture: /local/ui/btns/settings.png
+          view_layout:
+            grid-area: settings
+          tap_action:
+            service_data:
+              entity_id: media_player.living_room_tv
+              command: system.launcher/launch
+              payload:
+                id: com.palm.app.settings        
         - type: 'custom:button-card'
           template: media_volume_vertical
           variables:
