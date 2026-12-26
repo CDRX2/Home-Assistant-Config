@@ -352,7 +352,6 @@
         docker_minutes: 10
         docker_direct:
           binary_sensor.web_npm: Nginx Proxy Manager
-          binary_sensor.web_dockge: Dockge
           binary_sensor.web_jellyfin: Jellyfin
         docker_via_npm:
           sensor.sabnzbd_status: SABnzbd

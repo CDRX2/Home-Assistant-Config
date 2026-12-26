@@ -15,17 +15,6 @@
     device_class: connectivity
     scan_interval: 60
 
-# direct
-- binary_sensor:
-    name: Web Dockge
-    unique_id: web_check_dockge
-    command: !secret web_check_dockge
-    value_template: "{{ 'on' if 0 < value | int(0) < 500 else 'off' }}"
-    payload_on: "on"
-    payload_off: "off"
-    device_class: connectivity
-    scan_interval: 60
-
 # direct (host network)
 - binary_sensor:
     name: Web Jellyfin
